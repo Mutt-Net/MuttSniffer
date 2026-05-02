@@ -1,0 +1,13 @@
+.view { padding: 32px; flex: 1; overflow-y: auto; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.header h1 { color: #FFFFFF; font-size: 24px; margin: 0; }
+.filter { background: #1C1C1E; border: 1px solid #2C2C2E; color: #FFFFFF;
+  padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { color: #8E8E93; font-weight: 500; text-align: left;
+  padding: 10px 12px; border-bottom: 1px solid #2C2C2E; font-size: 12px; }
+.table td { color: #FFFFFF; padding: 12px; border-bottom: 1px solid #2C2C2E; }
+.secondary { color: #8E8E93; }
+.refreshBtn { background: #2C2C2E; border: none; color: #8E8E93; padding: 4px 10px;
+  border-radius: 6px; cursor: pointer; font-size: 12px; }
+.refreshBtn:hover { color: #FFFFFF; }
