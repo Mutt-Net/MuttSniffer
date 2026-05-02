@@ -84,7 +84,7 @@ Parts are pre-seeded on first run from the U-Pick-It price list (`PRICE_REFERENC
 GET /api/dashboard-summary
 ```
 Response:
-- `alerts`: cars marked fresh in the last 24h → severity `urgent`; parts with >£20 margin on a fresh car → severity `info`
+- `alerts`: cars with `first_seen` within the last 24h → severity `urgent`; of those, parts with >£20 margin → severity `info`
 - `recent`: last 5 car arrivals
 - `upcoming`: top 5 parts by current margin (latest eBay avg minus pull price)
 
