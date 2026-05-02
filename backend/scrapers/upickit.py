@@ -18,29 +18,30 @@ _HEADERS = {
 def _parse_cars(soup: BeautifulSoup) -> list[dict]:
     cars = []
     seen_ids: set[str] = set()
-    for link in soup.find_all("a", href=True):
-        href = link["href"]
-        if not (href.startswith("/A") or href.startswith("/C")) or len(href) < 5:
+    for card in soup.find_all("div", class_="card"):
+        h5 = card.find("h5")
+        if not h5:
             continue
-        if "/site-map/" in href:
+        link = h5.find("a", href=True)
+        if not link:
             continue
-        car_id = href.strip("/")
-        if car_id in seen_ids:
+        car_id = link["href"].strip("/")
+        if not car_id or car_id in seen_ids:
             continue
         seen_ids.add(car_id)
-        title_tag = link.find("h5")
-        if not title_tag:
-            continue
-        title = title_tag.get_text(strip=True)
+        title = h5.get_text(separator=" ", strip=True)
         if not any(make in title.upper() for make in WATCHED_MAKES):
             continue
-        details = " ".join(p.get_text(strip=True) for p in link.find_all(["p", "li"]))
+        body = card.find("div", class_="card__body")
+        details = " ".join(p.get_text(strip=True) for p in body.find_all("p")) if body else ""
+        footer = card.find("div", class_="card__footer")
+        fresh = "Fresh!" in footer.get_text() if footer else False
         cars.append({
             "car_id": car_id,
             "title": title,
             "details": details,
             "url": f"{BASE_URL}/{car_id}",
-            "fresh": "Fresh!" in link.get_text(),
+            "fresh": fresh,
         })
     return cars
 
