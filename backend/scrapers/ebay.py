@@ -10,33 +10,49 @@ _HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/124.0.0.0 Safari/537.36"
     ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "en-GB,en;q=0.9",
 }
+
+_session: requests.Session | None = None
+
+
+def _get_session() -> requests.Session:
+    global _session
+    if _session is None:
+        _session = requests.Session()
+        _session.headers.update(_HEADERS)
+        try:
+            _session.get("https://www.ebay.co.uk/", timeout=15)
+        except Exception:
+            pass
+    return _session
 
 
 def _parse_sold_prices(soup: BeautifulSoup) -> list[float]:
     prices = []
-    for item in soup.find_all("li", class_="s-item"):
-        if "s-item--placeholder" in (item.get("class") or []):
+    for span in soup.find_all("span", class_="s-card__price"):
+        classes = span.get("class") or []
+        if "strikethrough" in classes:
             continue
-        price_span = item.find("span", class_="s-item__price")
-        if not price_span:
-            continue
-        text = price_span.get_text(strip=True)
-        if " to " in text:
+        text = span.get_text(strip=True)
+        if "£" not in text or " to " in text:
             continue
         text = text.replace("£", "").replace(",", "").strip()
         try:
             prices.append(float(text))
         except ValueError:
             continue
-    return prices[:10]
+        if len(prices) >= 10:
+            break
+    return prices
 
 
 def scrape_sold_prices(query: str) -> dict | None:
     url = f"{_BASE}?_nkw={quote(query)}&LH_Sold=1&LH_Complete=1&_sop=13"
+    session = _get_session()
     try:
-        r = requests.get(url, headers=_HEADERS, timeout=15)
+        r = session.get(url, headers={"Referer": "https://www.ebay.co.uk/"}, timeout=15)
         r.raise_for_status()
     except Exception as e:
         print(f"[EBAY FETCH ERROR] {e}")
