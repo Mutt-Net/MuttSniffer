@@ -47,3 +47,54 @@ def test_scrape_run_fields(app):
         db.session.add(s)
         db.session.commit()
         assert ScrapeRun.query.filter_by(scraper='upickit').count() == 1
+
+
+def test_car_removed_at_defaults_none(app):
+    with app.app_context():
+        car = Car(car_id='X1', title='VOLKSWAGEN GOLF', details='',
+                  url='http://x', fresh=False, first_seen=datetime.utcnow())
+        db.session.add(car)
+        db.session.commit()
+        assert car.removed_at is None
+        assert car.to_dict()['removed_at'] is None
+
+
+def test_car_to_dict_includes_removed_at_isostring(app):
+    with app.app_context():
+        ts = datetime(2025, 1, 15, 12, 0, 0)
+        car = Car(car_id='X2', title='FORD FOCUS', details='',
+                  url='http://x', fresh=False, first_seen=datetime.utcnow(),
+                  removed_at=ts)
+        db.session.add(car)
+        db.session.commit()
+        assert car.to_dict()['removed_at'] == ts.isoformat()
+
+
+def test_ebay_snapshot_make_stored_and_retrieved(app):
+    with app.app_context():
+        part = Part(name='Headlamp', category='Lighting', pull_price=28.00,
+                    ebay_query='headlamp', applicable_makes=[], applicable_models=[])
+        db.session.add(part)
+        db.session.commit()
+        snap = EbayPriceSnapshot(part_id=part.id, avg_sold_price=45.00,
+                                  sample_count=5, make='VOLKSWAGEN',
+                                  scraped_at=datetime.utcnow())
+        db.session.add(snap)
+        db.session.commit()
+        fetched = EbayPriceSnapshot.query.first()
+        assert fetched.make == 'VOLKSWAGEN'
+        assert fetched.to_dict()['make'] == 'VOLKSWAGEN'
+
+
+def test_ebay_snapshot_make_nullable(app):
+    with app.app_context():
+        part = Part(name='Headlamp', category='Lighting', pull_price=28.00,
+                    ebay_query='headlamp', applicable_makes=[], applicable_models=[])
+        db.session.add(part)
+        db.session.commit()
+        snap = EbayPriceSnapshot(part_id=part.id, avg_sold_price=45.00,
+                                  sample_count=5, scraped_at=datetime.utcnow())
+        db.session.add(snap)
+        db.session.commit()
+        assert snap.make is None
+        assert snap.to_dict()['make'] is None

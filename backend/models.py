@@ -10,7 +10,9 @@ class Car(db.Model):
     details = db.Column(db.String(500), default='')
     url = db.Column(db.String(300), nullable=False)
     fresh = db.Column(db.Boolean, default=False)
+    is_vag = db.Column(db.Boolean, default=False)
     first_seen = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    removed_at = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self):
         return {
@@ -20,7 +22,9 @@ class Car(db.Model):
             'details': self.details,
             'url': self.url,
             'fresh': self.fresh,
+            'is_vag': self.is_vag,
             'first_seen': self.first_seen.isoformat(),
+            'removed_at': self.removed_at.isoformat() if self.removed_at else None,
         }
 
 
@@ -55,6 +59,7 @@ class EbayPriceSnapshot(db.Model):
     avg_sold_price = db.Column(db.Numeric(8, 2), nullable=False)
     sample_count = db.Column(db.Integer, nullable=False)
     scraped_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    make = db.Column(db.String(50), nullable=True)
 
     def to_dict(self):
         return {
@@ -63,6 +68,7 @@ class EbayPriceSnapshot(db.Model):
             'avg_sold_price': float(self.avg_sold_price),
             'sample_count': self.sample_count,
             'scraped_at': self.scraped_at.isoformat(),
+            'make': self.make,
         }
 
 
