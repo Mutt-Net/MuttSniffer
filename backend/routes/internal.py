@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify
 from datetime import datetime
 from backend.models import Car, Part, EbayPriceSnapshot, ScrapeRun
 from backend.extensions import db
-from backend.scrapers.upickit import fetch_vag_cars
+from backend.scrapers.upickit import fetch_vag_cars, WATCHED_MAKES
 from backend.scrapers.ebay import scrape_sold_prices
 from backend.telegram import send_telegram, format_car_alert
 
@@ -17,16 +17,24 @@ def poll_upickit():
     for car_data in cars:
         if Car.query.filter_by(car_id=car_data['car_id']).first():
             continue
+        is_vag = any(make in car_data['title'].upper() for make in WATCHED_MAKES)
         db.session.add(Car(
             car_id=car_data['car_id'],
             title=car_data['title'],
             details=car_data.get('details', ''),
             url=car_data['url'],
             fresh=car_data.get('fresh', False),
+            is_vag=is_vag,
             first_seen=datetime.utcnow(),
         ))
-        send_telegram(format_car_alert(car_data))
+        send_telegram(format_car_alert(car_data, is_vag=is_vag))
         new_count += 1
+
+    fetched_ids = {c['car_id'] for c in cars}
+    for car in Car.query.filter(Car.removed_at.is_(None)).all():
+        if car.car_id not in fetched_ids:
+            car.removed_at = datetime.utcnow()
+
     db.session.add(ScrapeRun(scraper='upickit', ran_at=datetime.utcnow()))
     db.session.commit()
     return jsonify({'new_cars': new_count})

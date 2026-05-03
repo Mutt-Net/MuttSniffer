@@ -57,3 +57,48 @@ def test_scrape_ebay_creates_snapshots(client, app):
     assert r.get_json()['parts_updated'] == 1
     with client.application.app_context():
         assert EbayPriceSnapshot.query.count() == 1
+
+
+def test_poll_upickit_marks_car_removed_when_absent_from_fetch(client, app):
+    with app.app_context():
+        db.session.add(Car(car_id='GONE1', title='FORD FOCUS', details='',
+                           url='http://x', fresh=False, is_vag=False,
+                           first_seen=datetime.utcnow()))
+        db.session.commit()
+    with patch('backend.routes.internal.fetch_vag_cars', return_value=[]):
+        with patch('backend.routes.internal.send_telegram'):
+            client.post('/api/internal/poll-upickit')
+    with client.application.app_context():
+        car = Car.query.filter_by(car_id='GONE1').first()
+        assert car.removed_at is not None
+
+
+def test_poll_upickit_keeps_car_active_when_present_in_fetch(client, app):
+    with app.app_context():
+        db.session.add(Car(car_id='A1', title='VOLKSWAGEN GOLF', details='',
+                           url='http://x', fresh=False, is_vag=True,
+                           first_seen=datetime.utcnow()))
+        db.session.commit()
+    mock_cars = [{'car_id': 'A1', 'title': 'VOLKSWAGEN GOLF',
+                  'details': '', 'url': 'http://x', 'fresh': False}]
+    with patch('backend.routes.internal.fetch_vag_cars', return_value=mock_cars):
+        with patch('backend.routes.internal.send_telegram'):
+            client.post('/api/internal/poll-upickit')
+    with client.application.app_context():
+        car = Car.query.filter_by(car_id='A1').first()
+        assert car.removed_at is None
+
+
+def test_poll_upickit_does_not_remark_already_removed_car(client, app):
+    original_ts = datetime(2025, 1, 1, 12, 0, 0)
+    with app.app_context():
+        db.session.add(Car(car_id='OLD1', title='FORD FOCUS', details='',
+                           url='http://x', fresh=False, is_vag=False,
+                           first_seen=datetime.utcnow(), removed_at=original_ts))
+        db.session.commit()
+    with patch('backend.routes.internal.fetch_vag_cars', return_value=[]):
+        with patch('backend.routes.internal.send_telegram'):
+            client.post('/api/internal/poll-upickit')
+    with client.application.app_context():
+        car = Car.query.filter_by(car_id='OLD1').first()
+        assert car.removed_at == original_ts
