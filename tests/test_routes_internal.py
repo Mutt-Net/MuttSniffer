@@ -6,7 +6,7 @@ from backend.extensions import db
 
 def _seed_part(session):
     p = Part(name='Headlamp', category='Lighting', pull_price=28.00,
-             ebay_query='vw headlamp', applicable_makes=[], applicable_models=[])
+             ebay_query='headlamp headlight', applicable_makes=[], applicable_models=[])
     session.add(p)
     session.commit()
     return p
@@ -113,10 +113,11 @@ def test_scrape_ebay_stores_make_on_snapshot(client, app):
                            first_seen=datetime.utcnow()))
         _seed_part(db.session)
     with patch('backend.routes.internal.scrape_sold_prices',
-               return_value={'avg_sold_price': 45.00, 'sample_count': 7}):
+               return_value={'avg_sold_price': 45.00, 'sample_count': 7}) as mock_scrape:
         with patch('backend.routes.internal.time') as mock_time:
             mock_time.sleep = lambda _: None
             r = client.post('/api/internal/scrape-ebay')
+    mock_scrape.assert_called_once_with('VOLKSWAGEN headlamp headlight')
     assert r.status_code == 200
     assert r.get_json()['parts_updated'] == 1
     with client.application.app_context():
