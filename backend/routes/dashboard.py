@@ -43,8 +43,6 @@ def dashboard_summary():
     snap_map = {}
     for s in reversed(snaps):
         snap_map[(s.part_id, s.make)] = s
-        if s.make is None:
-            snap_map[(s.part_id, None)] = s
 
     all_parts = Part.query.all()
     picks = []
