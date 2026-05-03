@@ -12,9 +12,9 @@ def dashboard_summary():
     recent_new = Car.query.filter(Car.first_seen >= cutoff).order_by(Car.first_seen.desc()).all()
 
     alerts = [{'message': f"New VAG at U-Pick-It: {c.title}", 'severity': 'urgent'}
-              for c in recent_new]
+              for c in recent_new if c.is_vag]
 
-    for car in recent_new:
+    for car in [c for c in recent_new if c.is_vag]:
         title = car.title.upper()
         for part in Part.query.all():
             makes = part.applicable_makes or []
@@ -35,20 +35,41 @@ def dashboard_summary():
 
     recent_all = Car.query.order_by(Car.first_seen.desc()).limit(5).all()
 
-    part_margins = []
-    for part in Part.query.all():
-        snap = (EbayPriceSnapshot.query.filter_by(part_id=part.id)
-                .order_by(EbayPriceSnapshot.scraped_at.desc()).first())
-        if snap:
+    all_parts = Part.query.all()
+    part_snaps = {
+        p.id: (EbayPriceSnapshot.query.filter_by(part_id=p.id)
+               .order_by(EbayPriceSnapshot.scraped_at.desc()).first())
+        for p in all_parts
+    }
+    picks = []
+    for car in Car.query.all():
+        title = car.title.upper()
+        for part in all_parts:
+            makes = part.applicable_makes or []
+            models = part.applicable_models or []
+            if makes and not any(m in title for m in makes):
+                continue
+            if models and not any(m in title for m in models):
+                continue
+            snap = part_snaps.get(part.id)
+            if not snap:
+                continue
             m = calculate_margin(float(part.pull_price), float(snap.avg_sold_price))
-            d = part.to_dict()
-            d.update({'ebay_avg': float(snap.avg_sold_price),
-                      'margin_cash': m['cash'], 'margin_pct': m['pct']})
-            part_margins.append((m['cash'], d))
-    part_margins.sort(key=lambda x: x[0], reverse=True)
+            if m['cash'] > 0:
+                picks.append({
+                    'car_id': car.id,
+                    'car_title': car.title,
+                    'part_id': part.id,
+                    'part_name': part.name,
+                    'pull_price': float(part.pull_price),
+                    'ebay_avg': float(snap.avg_sold_price),
+                    'margin_cash': m['cash'],
+                    'margin_pct': m['pct'],
+                })
+    picks.sort(key=lambda x: x['margin_cash'], reverse=True)
 
     return jsonify({
         'alerts': alerts,
         'recent': [c.to_dict() for c in recent_all],
-        'upcoming': [d for _, d in part_margins[:5]],
+        'picks': picks,
     })
