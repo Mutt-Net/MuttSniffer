@@ -15,9 +15,14 @@ export default function CarsView({ cars, onSelectCar }: Props) {
         : (
           <div className={styles.list}>
             {cars.map(car => (
-              <button key={car.id} className={styles.carRow} onClick={() => onSelectCar(car.id)}>
+              <button
+                key={car.id}
+                className={`${styles.carRow}${car.removed_at ? ` ${styles.removed}` : ''}`}
+                onClick={() => onSelectCar(car.id)}
+              >
                 <div className={styles.carMeta}>
                   {car.fresh && <span className={styles.freshBadge}>Fresh</span>}
+                  {car.removed_at && <span className={styles.goneBadge}>Gone</span>}
                   <span className={styles.carTitle}>{car.title}</span>
                   <span className={styles.carDetails}>{car.details}</span>
                 </div>

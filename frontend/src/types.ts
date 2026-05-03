@@ -9,6 +9,7 @@ export interface Car {
   fresh: boolean
   is_vag: boolean
   first_seen: string
+  removed_at: string | null
 }
 
 export interface Part {

@@ -4,8 +4,8 @@ import CarDetailView from '../views/CarDetailView'
 
 const mockCar = {
   id: 1, car_id: 'A123456', title: '2018 VOLKSWAGEN GOLF 1.6 TDI',
-  details: 'Manual Diesel', url: 'http://x', fresh: true,
-  first_seen: '2026-05-02T10:00:00',
+  details: 'Manual Diesel', url: 'http://x', fresh: true, is_vag: true,
+  first_seen: '2026-05-02T10:00:00', removed_at: null,
   parts: [{
     id: 1, name: 'Headlamp', category: 'Lighting', pull_price: 28,
     ebay_query: '', applicable_makes: [], applicable_models: [],

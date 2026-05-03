@@ -4,7 +4,7 @@ import CarsView from '../views/CarsView'
 
 const mockCars = [
   { id: 1, car_id: 'A123', title: '2018 VW GOLF', details: 'Manual',
-    url: 'http://x', fresh: true, first_seen: '2026-05-02T10:00:00' },
+    url: 'http://x', fresh: true, is_vag: true, first_seen: '2026-05-02T10:00:00', removed_at: null },
 ]
 
 describe('CarsView', () => {
