@@ -7,6 +7,7 @@ export interface Car {
   details: string
   url: string
   fresh: boolean
+  is_vag: boolean
   first_seen: string
 }
 
@@ -53,8 +54,19 @@ export interface Alert {
   severity: 'urgent' | 'critical' | 'info'
 }
 
+export interface DashboardPick {
+  car_id: number
+  car_title: string
+  part_id: number
+  part_name: string
+  pull_price: number
+  ebay_avg: number
+  margin_cash: number
+  margin_pct: number
+}
+
 export interface DashboardSummary {
   alerts: Alert[]
   recent: Car[]
-  upcoming: PartWithMargin[]
+  picks: DashboardPick[]
 }

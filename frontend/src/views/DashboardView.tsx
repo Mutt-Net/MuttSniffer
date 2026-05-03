@@ -1,4 +1,5 @@
 import type { DashboardSummary, Summary } from '../types'
+import { marginColour } from '../margin'
 import styles from './DashboardView.module.css'
 
 interface Props {
@@ -26,6 +27,10 @@ export default function DashboardView({ dashboard, summary, onRefresh }: Props) 
             <div className={styles.statLabel}>Avg Margin</div>
           </div>
         )}
+        <div className={styles.statCard}>
+          <div className={styles.statValue}>{dashboard.picks.length}</div>
+          <div className={styles.statLabel}>Profitable Picks</div>
+        </div>
       </div>
 
       {dashboard.alerts.length > 0 && (
@@ -44,20 +49,26 @@ export default function DashboardView({ dashboard, summary, onRefresh }: Props) 
           : dashboard.recent.map(car => (
             <div key={car.id} className={styles.carRow}>
               {car.fresh && <span className={styles.freshBadge}>Fresh</span>}
+              {car.is_vag && <span className={styles.vagBadge}>VAG</span>}
               <span>{car.title}</span>
             </div>
           ))}
       </section>
 
-      {dashboard.upcoming.length > 0 && (
+      {dashboard.picks.length > 0 && (
         <section className={styles.section}>
-          <h2>Top Parts by Margin</h2>
-          {dashboard.upcoming.map(p => (
-            <div key={p.id} className={styles.partRow}>
-              <span>{p.name}</span>
-              <span>{p.margin_cash !== null
-                ? `£${p.margin_cash.toFixed(2)} / ${p.margin_pct?.toFixed(1)}%`
-                : '—'}</span>
+          <h2>Profitable Picks ({dashboard.picks.length})</h2>
+          {dashboard.picks.map((p, i) => (
+            <div key={i} className={styles.pickRow}
+                 style={{ borderLeftColor: marginColour(p.margin_pct) }}>
+              <span className={styles.pickLabel}>
+                {p.part_name}
+                <span className={styles.pickCar}> on {p.car_title}</span>
+              </span>
+              <span className={styles.pickMargin}
+                    style={{ color: marginColour(p.margin_pct) }}>
+                £{p.margin_cash.toFixed(2)} / {p.margin_pct.toFixed(1)}%
+              </span>
             </div>
           ))}
         </section>
