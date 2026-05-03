@@ -39,9 +39,9 @@ def dashboard_summary():
 
     recent_all = Car.query.order_by(Car.first_seen.desc()).limit(5).all()
 
-    snaps = EbayPriceSnapshot.query.order_by(EbayPriceSnapshot.scraped_at.desc()).all()
+    snaps = EbayPriceSnapshot.query.order_by(EbayPriceSnapshot.scraped_at.asc()).all()
     snap_map = {}
-    for s in reversed(snaps):
+    for s in snaps:
         snap_map[(s.part_id, s.make)] = s
 
     all_parts = Part.query.all()

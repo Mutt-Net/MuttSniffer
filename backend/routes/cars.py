@@ -5,6 +5,10 @@ from backend.margin import calculate_margin
 cars_bp = Blueprint('cars', __name__)
 
 
+def _extract_make(title: str) -> str:
+    return title.strip().split()[0].upper()
+
+
 def _parts_for_car(car: Car) -> list:
     title = car.title.upper()
     result = []
@@ -18,13 +22,17 @@ def _parts_for_car(car: Car) -> list:
     return result
 
 
-def _enrich_part(part: Part) -> dict:
+def _enrich_part(part: Part, make: str | None = None) -> dict:
     d = part.to_dict()
     snaps = (EbayPriceSnapshot.query
              .filter_by(part_id=part.id)
              .order_by(EbayPriceSnapshot.scraped_at.desc())
-             .limit(3).all())
-    latest = snaps[0] if snaps else None
+             .limit(10).all())
+    if make:
+        latest = next((s for s in snaps if s.make == make), None) or \
+                 next((s for s in snaps if s.make is None), None)
+    else:
+        latest = snaps[0] if snaps else None
     if latest:
         m = calculate_margin(float(part.pull_price), float(latest.avg_sold_price))
         d['ebay_avg'] = float(latest.avg_sold_price)
@@ -50,5 +58,6 @@ def list_cars():
 def get_car(car_id: int):
     car = Car.query.get_or_404(car_id)
     data = car.to_dict()
-    data['parts'] = [_enrich_part(p) for p in _parts_for_car(car)]
+    make = _extract_make(car.title)
+    data['parts'] = [_enrich_part(p, make=make) for p in _parts_for_car(car)]
     return jsonify(data)
