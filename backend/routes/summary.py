@@ -7,7 +7,7 @@ summary_bp = Blueprint('summary', __name__)
 
 @summary_bp.get('/summary')
 def get_summary():
-    total_cars = Car.query.count()
+    total_cars = Car.query.filter(Car.removed_at.is_(None)).count()
     margins = []
     for part in Part.query.all():
         snap = (EbayPriceSnapshot.query.filter_by(part_id=part.id)

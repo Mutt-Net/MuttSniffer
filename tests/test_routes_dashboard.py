@@ -88,3 +88,61 @@ def test_dashboard_picks_empty_when_no_ebay_data(client, app):
         db.session.commit()
     data = client.get('/api/dashboard-summary').get_json()
     assert data['picks'] == []
+
+
+def test_picks_excludes_removed_cars(client, app):
+    with app.app_context():
+        db.session.add(Car(car_id='A1', title='VOLKSWAGEN GOLF', details='',
+                           url='http://x', fresh=False, is_vag=True,
+                           first_seen=datetime.utcnow(),
+                           removed_at=datetime.utcnow()))
+        part = Part(name='Gearbox', category='Drivetrain', pull_price=66.00,
+                    ebay_query='gearbox', applicable_makes=[], applicable_models=[])
+        db.session.add(part)
+        db.session.commit()
+        db.session.add(EbayPriceSnapshot(part_id=part.id, avg_sold_price=396.00,
+                                          sample_count=5, scraped_at=datetime.utcnow()))
+        db.session.commit()
+    data = client.get('/api/dashboard-summary').get_json()
+    assert data['picks'] == []
+
+
+def test_picks_uses_make_specific_snapshot_over_generic(client, app):
+    with app.app_context():
+        car = Car(car_id='A1', title='VOLKSWAGEN GOLF', details='',
+                  url='http://x', fresh=False, is_vag=True,
+                  first_seen=datetime.utcnow())
+        db.session.add(car)
+        part = Part(name='Gearbox', category='Drivetrain', pull_price=66.00,
+                    ebay_query='gearbox', applicable_makes=[], applicable_models=[])
+        db.session.add(part)
+        db.session.commit()
+        db.session.add(EbayPriceSnapshot(part_id=part.id, make='VOLKSWAGEN',
+                                          avg_sold_price=400.00, sample_count=5,
+                                          scraped_at=datetime.utcnow()))
+        db.session.add(EbayPriceSnapshot(part_id=part.id, make=None,
+                                          avg_sold_price=100.00, sample_count=5,
+                                          scraped_at=datetime.utcnow()))
+        db.session.commit()
+    data = client.get('/api/dashboard-summary').get_json()
+    assert len(data['picks']) == 1
+    assert data['picks'][0]['ebay_avg'] == 400.00
+
+
+def test_picks_falls_back_to_generic_when_no_make_snap(client, app):
+    with app.app_context():
+        car = Car(car_id='A1', title='FORD FOCUS', details='',
+                  url='http://x', fresh=False, is_vag=False,
+                  first_seen=datetime.utcnow())
+        db.session.add(car)
+        part = Part(name='Headlamp', category='Lighting', pull_price=28.00,
+                    ebay_query='headlamp', applicable_makes=[], applicable_models=[])
+        db.session.add(part)
+        db.session.commit()
+        db.session.add(EbayPriceSnapshot(part_id=part.id, make=None,
+                                          avg_sold_price=55.00, sample_count=5,
+                                          scraped_at=datetime.utcnow()))
+        db.session.commit()
+    data = client.get('/api/dashboard-summary').get_json()
+    assert len(data['picks']) == 1
+    assert data['picks'][0]['ebay_avg'] == 55.00

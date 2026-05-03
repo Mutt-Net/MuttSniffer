@@ -6,6 +6,10 @@ from backend.margin import calculate_margin
 dashboard_bp = Blueprint('dashboard', __name__)
 
 
+def _extract_make(title: str) -> str:
+    return title.strip().split()[0].upper()
+
+
 @dashboard_bp.get('/dashboard-summary')
 def dashboard_summary():
     cutoff = datetime.utcnow() - timedelta(hours=24)
@@ -35,15 +39,18 @@ def dashboard_summary():
 
     recent_all = Car.query.order_by(Car.first_seen.desc()).limit(5).all()
 
+    snaps = EbayPriceSnapshot.query.order_by(EbayPriceSnapshot.scraped_at.desc()).all()
+    snap_map = {}
+    for s in reversed(snaps):
+        snap_map[(s.part_id, s.make)] = s
+        if s.make is None:
+            snap_map[(s.part_id, None)] = s
+
     all_parts = Part.query.all()
-    part_snaps = {
-        p.id: (EbayPriceSnapshot.query.filter_by(part_id=p.id)
-               .order_by(EbayPriceSnapshot.scraped_at.desc()).first())
-        for p in all_parts
-    }
     picks = []
-    for car in Car.query.all():
+    for car in Car.query.filter(Car.removed_at.is_(None)).all():
         title = car.title.upper()
+        make = _extract_make(car.title)
         for part in all_parts:
             makes = part.applicable_makes or []
             models = part.applicable_models or []
@@ -51,7 +58,7 @@ def dashboard_summary():
                 continue
             if models and not any(m in title for m in models):
                 continue
-            snap = part_snaps.get(part.id)
+            snap = snap_map.get((part.id, make)) or snap_map.get((part.id, None))
             if not snap:
                 continue
             m = calculate_margin(float(part.pull_price), float(snap.avg_sold_price))
