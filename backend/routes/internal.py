@@ -10,6 +10,10 @@ from backend.telegram import send_telegram, format_car_alert
 internal_bp = Blueprint('internal', __name__)
 
 
+def _extract_make(title: str) -> str:
+    return title.strip().split()[0].upper()
+
+
 @internal_bp.post('/internal/poll-upickit')
 def poll_upickit():
     cars = fetch_vag_cars()
@@ -42,22 +46,28 @@ def poll_upickit():
 
 @internal_bp.post('/internal/scrape-ebay')
 def scrape_ebay():
+    active_cars = Car.query.filter(Car.removed_at.is_(None)).all()
+    makes = {_extract_make(c.title) for c in active_cars}
     parts = Part.query.all()
     success_count = 0
-    for i, part in enumerate(parts):
-        if i > 0:
-            time.sleep(2)
-        result = scrape_sold_prices(part.ebay_query)
-        if not result:
-            print(f"[EBAY] No results for {part.name}, skipping")
-            continue
-        db.session.add(EbayPriceSnapshot(
-            part_id=part.id,
-            avg_sold_price=result['avg_sold_price'],
-            sample_count=result['sample_count'],
-            scraped_at=datetime.utcnow(),
-        ))
-        success_count += 1
+    first = True
+    for make in makes:
+        for part in parts:
+            if not first:
+                time.sleep(2)
+            first = False
+            result = scrape_sold_prices(f"{make} {part.ebay_query}")
+            if not result:
+                print(f"[EBAY] No results for {make} {part.name}, skipping")
+                continue
+            db.session.add(EbayPriceSnapshot(
+                part_id=part.id,
+                make=make,
+                avg_sold_price=result['avg_sold_price'],
+                sample_count=result['sample_count'],
+                scraped_at=datetime.utcnow(),
+            ))
+            success_count += 1
     db.session.add(ScrapeRun(scraper='ebay', ran_at=datetime.utcnow()))
     db.session.commit()
     return jsonify({'parts_updated': success_count})
