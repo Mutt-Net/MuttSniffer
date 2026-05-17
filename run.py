@@ -1,8 +1,15 @@
 from dotenv import load_dotenv
 load_dotenv()
+import os
 from backend.app import create_app
 from backend.extensions import db
 from backend.seeder import seed_parts, update_part_queries
+from backend.telegram import configure as configure_telegram
+
+configure_telegram(
+    os.environ.get('TELEGRAM_BOT_TOKEN', ''),
+    os.environ.get('TELEGRAM_CHAT_ID', ''),
+)
 
 app = create_app()
 
