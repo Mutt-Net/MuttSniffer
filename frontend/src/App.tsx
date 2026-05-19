@@ -6,6 +6,7 @@ import DashboardView from './views/DashboardView'
 import CarsView from './views/CarsView'
 import CarDetailView from './views/CarDetailView'
 import PartsView from './views/PartsView'
+import './styles/theme.css'
 import styles from './App.module.css'
 
 export default function App() {

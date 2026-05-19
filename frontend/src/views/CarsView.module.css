@@ -1,17 +1,83 @@
-.view { padding: 32px; flex: 1; overflow-y: auto; }
-.view h1 { color: #FFFFFF; font-size: 24px; margin: 0 0 24px; }
-.list { display: flex; flex-direction: column; gap: 8px; }
-.carRow { background: #1C1C1E; border: 1px solid #2C2C2E; border-radius: 10px;
-  padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between;
-  align-items: center; text-align: left; width: 100%; }
-.carRow:hover { border-color: #0A84FF; }
-.carMeta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.freshBadge { background: #30D158; color: #000; font-size: 11px; font-weight: 700;
-  padding: 2px 8px; border-radius: 10px; }
-.carTitle { color: #FFFFFF; font-size: 14px; font-weight: 600; }
-.carDetails { color: #8E8E93; font-size: 13px; }
-.carDate { color: #8E8E93; font-size: 12px; flex-shrink: 0; }
-.empty { color: #8E8E93; font-size: 14px; }
-.goneBadge { background: #636366; color: #fff; font-size: 11px; font-weight: 700;
-  padding: 2px 8px; border-radius: 10px; }
-.removed { opacity: 0.45; }
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes row-enter {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.view { padding: 28px 32px; flex: 1; overflow-y: auto; animation: view-enter 0.4s ease-out both; }
+
+.view h1 {
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+
+.view h1::before { content: '// '; opacity: 0.4; font-weight: 400; }
+
+.list { display: flex; flex-direction: column; gap: 6px; }
+
+.carRow {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-left: 2px solid transparent;
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: border-color 0.15s, background 0.15s;
+  animation: row-enter 0.3s ease-out both;
+}
+
+.carRow:nth-child(1)  { animation-delay: 0.05s; }
+.carRow:nth-child(2)  { animation-delay: 0.10s; }
+.carRow:nth-child(3)  { animation-delay: 0.15s; }
+.carRow:nth-child(4)  { animation-delay: 0.20s; }
+.carRow:nth-child(5)  { animation-delay: 0.25s; }
+.carRow:nth-child(6)  { animation-delay: 0.30s; }
+.carRow:nth-child(7)  { animation-delay: 0.35s; }
+.carRow:nth-child(8)  { animation-delay: 0.40s; }
+
+.carRow:hover {
+  border-left-color: var(--color-accent);
+  background: var(--color-surface-inset);
+  box-shadow: inset 2px 0 8px rgba(10, 132, 255, 0.12);
+}
+
+.carMeta   { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.freshBadge {
+  background: var(--color-info);
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.goneBadge {
+  background: var(--color-divider);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.carTitle   { color: var(--color-text-primary); font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+.carDetails { color: var(--color-text-secondary); font-size: 12px; }
+.carDate    { color: var(--color-text-secondary); font-size: 11px; flex-shrink: 0; }
+.removed    { opacity: 0.4; }
+.empty      { color: var(--color-text-secondary); font-size: 12px; letter-spacing: 1px; }
+.empty::before { content: '// '; opacity: 0.4; }
