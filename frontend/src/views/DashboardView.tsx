@@ -1,14 +1,18 @@
-import type { DashboardSummary, Summary } from '../types'
+import type { Car, DashboardPick, DashboardSummary, Summary } from '../types'
 import { marginColour } from '../margin'
 import styles from './DashboardView.module.css'
 
 interface Props {
   dashboard: DashboardSummary
+  picks: DashboardPick[]
+  cars: Car[]
   summary: Summary
   onRefresh: () => void
 }
 
-export default function DashboardView({ dashboard, summary, onRefresh }: Props) {
+export default function DashboardView({ dashboard, picks, cars, summary, onRefresh }: Props) {
+  const recent = cars.slice(0, 5)
+
   return (
     <div className={styles.view}>
       <div className={styles.header}>
@@ -28,7 +32,7 @@ export default function DashboardView({ dashboard, summary, onRefresh }: Props) 
           </div>
         )}
         <div className={styles.statCard}>
-          <div className={styles.statValue}>{dashboard.picks.length}</div>
+          <div className={styles.statValue}>{picks.length}</div>
           <div className={styles.statLabel}>Profitable Picks</div>
         </div>
       </div>
@@ -37,16 +41,18 @@ export default function DashboardView({ dashboard, summary, onRefresh }: Props) 
         <section className={styles.section}>
           <h2>Alerts</h2>
           {dashboard.alerts.map((a, i) => (
-            <div key={i} className={`${styles.alert} ${styles[a.severity]}`}>{a.message}</div>
+            <div key={i} className={`${styles.alert} ${styles[a.severity]}`}>
+              <strong>{a.title}</strong> — {a.detail}
+            </div>
           ))}
         </section>
       )}
 
       <section className={styles.section}>
         <h2>Recent Arrivals</h2>
-        {dashboard.recent.length === 0
+        {recent.length === 0
           ? <p className={styles.empty}>No cars seen yet.</p>
-          : dashboard.recent.map(car => (
+          : recent.map(car => (
             <div key={car.id} className={styles.carRow}>
               {car.fresh && <span className={styles.freshBadge}>Fresh</span>}
               {car.is_vag && <span className={styles.vagBadge}>VAG</span>}
@@ -55,10 +61,10 @@ export default function DashboardView({ dashboard, summary, onRefresh }: Props) 
           ))}
       </section>
 
-      {dashboard.picks.length > 0 && (
+      {picks.length > 0 && (
         <section className={styles.section}>
-          <h2>Profitable Picks ({dashboard.picks.length})</h2>
-          {dashboard.picks.map((p, i) => (
+          <h2>Profitable Picks ({picks.length})</h2>
+          {picks.map((p, i) => (
             <div key={i} className={styles.pickRow}
                  style={{ borderLeftColor: marginColour(p.margin_pct) }}>
               <span className={styles.pickLabel}>

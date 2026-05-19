@@ -1,5 +1,5 @@
 import type {
-  Car, CarDetail, DashboardSummary, EbayPriceSnapshot,
+  Car, CarDetail, DashboardPick, DashboardSummary, EbayPriceSnapshot,
   PartWithMargin, Summary
 } from './types'
 
@@ -19,6 +19,7 @@ async function post<T>(path: string): Promise<T> {
 
 export const api = {
   dashboardSummary: () => get<DashboardSummary>('/dashboard-summary'),
+  picks: () => get<DashboardPick[]>('/picks'),
   summary: () => get<Summary>('/summary'),
   cars: () => get<Car[]>('/cars'),
   carDetail: (id: number) => get<CarDetail>(`/cars/${id}`),

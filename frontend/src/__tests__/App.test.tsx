@@ -5,6 +5,7 @@ import App from '../App'
 vi.mock('../api', () => ({
   api: {
     dashboardSummary: vi.fn().mockResolvedValue({ alerts: [], recent: [], upcoming: [] }),
+    picks: vi.fn().mockResolvedValue([]),
     cars: vi.fn().mockResolvedValue([]),
     parts: vi.fn().mockResolvedValue([]),
     summary: vi.fn().mockResolvedValue({ total_cars: 0, avg_margin_pct: null,

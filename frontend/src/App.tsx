@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { View, Car, CarDetail, DashboardSummary, PartWithMargin, Summary } from './types'
+import type { View, Car, CarDetail, DashboardPick, DashboardSummary, PartWithMargin, Summary } from './types'
 import { api } from './api'
 import NavSidebar from './components/NavSidebar'
 import DashboardView from './views/DashboardView'
@@ -14,13 +14,15 @@ export default function App() {
   const [cars, setCars] = useState<Car[]>([])
   const [parts, setParts] = useState<PartWithMargin[]>([])
   const [dashboard, setDashboard] = useState<DashboardSummary | null>(null)
+  const [picks, setPicks] = useState<DashboardPick[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [selectedCar, setSelectedCar] = useState<CarDetail | null>(null)
 
   useEffect(() => {
-    Promise.all([api.dashboardSummary(), api.summary(), api.cars(), api.parts()])
-      .then(([dash, sum, c, p]) => {
+    Promise.all([api.dashboardSummary(), api.picks(), api.summary(), api.cars(), api.parts()])
+      .then(([dash, pk, sum, c, p]) => {
         setDashboard(dash)
+        setPicks(pk)
         setSummary(sum)
         setCars(c)
         setParts(p)
@@ -74,7 +76,7 @@ export default function App() {
       <NavSidebar activeView={view} onNavigate={navigate} />
       <main className={styles.main}>
         {view === 'dashboard' && dashboard && summary && (
-          <DashboardView dashboard={dashboard} summary={summary} onRefresh={handleRefreshAllPrices} />
+          <DashboardView dashboard={dashboard} picks={picks} cars={cars} summary={summary} onRefresh={handleRefreshAllPrices} />
         )}
         {view === 'cars' && (
           <CarsView cars={cars} onSelectCar={handleSelectCar} />

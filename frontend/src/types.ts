@@ -50,11 +50,31 @@ export interface Summary {
   last_ebay_scrape: string | null
 }
 
+// Canonical MuttDash dashboard contract (see MuttDash/frontend/src/types.ts)
 export interface Alert {
-  message: string
+  title: string
+  detail: string
   severity: 'urgent' | 'critical' | 'info'
 }
 
+export interface RecentItem {
+  tool: string
+  text: string
+  timestamp: string
+}
+
+export interface UpcomingItem {
+  title: string
+  date: string
+}
+
+export interface DashboardSummary {
+  alerts: Alert[]
+  recent: RecentItem[]
+  upcoming: UpcomingItem[]
+}
+
+// Rich pick data for the standalone MuttSniffer UI (GET /api/picks)
 export interface DashboardPick {
   car_id: number
   car_title: string
@@ -64,10 +84,4 @@ export interface DashboardPick {
   ebay_avg: number
   margin_cash: number
   margin_pct: number
-}
-
-export interface DashboardSummary {
-  alerts: Alert[]
-  recent: Car[]
-  picks: DashboardPick[]
 }
